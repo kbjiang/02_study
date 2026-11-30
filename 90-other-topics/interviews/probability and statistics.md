@@ -1,3 +1,4 @@
+# Probability
 ## Ace the data science interview, Chapter 5
 ### Redo exercises
 
@@ -47,3 +48,36 @@ flowchart LR
 	D -->|"p² = .36"| W["W — P1 wins"]
 	D -->|"q² = .16"| L["L — P1 loses"]
 ```
+---
+# Statistics
+## MIT 18.05
+1. NHST, Lecture 17
+	1. $\text{Type I Error}$: reject $H_0$ when $H_0$ is true; i.e., false positive
+	2. $\text{Type II Error}$: fail to reject $H_0$ when $H_A$ is true; i.e., false negative
+	3. Significance level ($\alpha)$: probability of $\text{Type I Error}$, i.e., $P(\text{reject }H_0|H_0)$.
+	4. Power: probability of rejecting $H_0$ due to real effect; i.e., true positive. 
+		1. $P(\text{reject }H_0|H_A)=1-P(\text{fail to reject }H_0|H_A) = 1- P(\text{Type II error}) = 1-\beta$ . 
+	5. Typical values: $1-\alpha=0.95$ and $1-\beta=0.8$.
+	6. p-value: the likelihood of observed statistic $\bar{x}$ under $H_0\, \textemdash$ calculated, not predefined!
+	7. ![[Pasted image 20261128114056.png|600]]
+> [! ]- quiz: $p$ assumed in $H_0$ or observed $\hat{p}$ for $\sigma^2$?
+> - *Depends on current distribution*: is it for rejection $H_0$ or power $H_A$? See Ace the DS interview, problems 6.15/6.19
+2. $t$ test
+	1. See and clean up [[t-test-and-t-distribution]]  #TODO 
+3. multiple tests
+	1. Discuss with Muse about [Class 20 in-class problems](https://openlearninglibrary.mit.edu/assets/courseware/v1/e423717919be9d4e6f00a1bf46a3604a/asset-v1:MITx+18.05r_10+2022_Summer+type@asset+block/pdf_mit18_05_s22_class20-problems-qa.pdf) => Board questions => Problem 1. Stop! #TODO 
+## Ace the data science interview, Chapter 6
+### Revisit exercises
+
+| problem     | takeaway                              |
+| ----------- | ------------------------------------- |
+| 6.3/6.7/6.8 | conceptual                            |
+| 6.12/6.14   | sum of conditional expectations       |
+| 6.15/6.19   | $p_{H_0}$ or $\hat{p}$ for $\sigma^2$ |
+| 6.18        | $Z=\min(X, Y)$ and find $P(Z<z)$      |
+| 6.24        | cute trick                            |
+| 5.17        | Be careful                            |
+| 5.18        | D.O.F.                                |
+### Important exercises
+- 6.9. when to use $z$-test or $t$-test
+- 6.10. multiple tests

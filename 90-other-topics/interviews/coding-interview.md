@@ -53,10 +53,6 @@
 2. Can be done with space `O(1)` without calculating prefix/suffix separately.
 #### [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/)
 1. Very good [visualization](https://youtu.be/ioFPBdChabY): identify *repeated* computation. 
-#### Sliding window (important technique; MSFT interview)
-1. Interview: you are given an array of 1's and 0's. You are also given a number k. What is the length of the longest continuous subsequence of 1's you can pick from the given array? You can substitute at most k 0's with 1's. Write a script in python.
-	1. Example: input [1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1], k=2;	output: 8
-	2. The mental picture is looking for a sliding window with no more than k zeros.
 ---
 ## String
 ### Learning
@@ -104,31 +100,25 @@
 1. Method 1: heap
 2. Method 2: Bucket sort--u*se index to represent* frequency. Similar to 49. Group Anagrams
 3. [Solution](https://youtu.be/phNDYf1xzco)
-#### Longest substring with at most k distinct characters $\star$
-1. Question: Given a string `s` and an integer `k`, return the length of the longest substring containing at most `k` distinct characters.
-```
-Input:  s = "eceba", k = 2
-Output: 3        # "ece"
+#### [340. Longest substring with at most k distinct characters](https://algo.monster/liteproblems/340) $\star$
+1. Similar: 1004 Max Consecutive Ones III
+>[! ]- code
+> ```python
+> def longest_subarray(s, k):
+> 	l = 0
+> 	counts = {}
+> 	longest = 0
+> 	for r in range(len(s)):
+> 		counts[s[r]] = counts.get(s[r], 0) + 1
+> 		while len(counts) > k:
+> 			counts[s[l]] -= 1
+> 			if counts[s[l]] == 0:
+> 				del counts[s[l]]
+> 			l += 1
+> 		longest = max(longest, r-l+1)
+> 	return longest
+> ```
 
-Input:  s = "ccaabbb", k = 2
-Output: 5        # "aabbb"
-```
-2. Use sliding  window
-```python
-def longest_subarray(s, k):
-	l = 0
-	counts = {}
-	longest = 0
-	for r in range(len(s)):
-		counts[s[r]] = counts.get(s[r], 0) + 1
-		while len(counts) > k:
-			counts[s[l]] -= 1
-			if counts[s[l]] == 0:
-				del counts[s[l]]
-			l += 1
-		longest = max(longest, r-l+1)
-	return longest
-```
 ---
 ## Hash table
 ### Learning

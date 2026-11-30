@@ -58,7 +58,7 @@ https://www.cs.cornell.edu/courses/cs4780/2018fa/
 # Lecture 7-10 "Estimating Probabilities " and "Naive Bayes"
 
 ## Notes
-### Student's $t$-distribution
+### Student's $t$-distribution #distribution
 1. It is used when *both*
 	1. population std $\sigma$ is unknow--otherwise just use Gaussian to calculate exact sample std
 	2. small sample size--when DOF $\approx 30$ it becomes Gaussian.
