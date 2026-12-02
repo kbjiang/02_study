@@ -1,5 +1,4 @@
-# Probability
-## Ace the data science interview, Chapter 5
+# Probability, Chap 5
 ### Redo exercises
 
 | problem  | takeaway                                                  |
@@ -49,9 +48,8 @@ flowchart LR
 	D -->|"q² = .16"| L["L — P1 loses"]
 ```
 ---
-# Statistics
-## MIT 18.05
-1. NHST, Lecture 17
+# Statistics, Chap 6
+1. NHST (MIT 18.05, Lecture 17)
 	1. $\text{Type I Error}$: reject $H_0$ when $H_0$ is true; i.e., false positive
 	2. $\text{Type II Error}$: fail to reject $H_0$ when $H_A$ is true; i.e., false negative
 	3. Significance level ($\alpha)$: probability of $\text{Type I Error}$, i.e., $P(\text{reject }H_0|H_0)$.
@@ -66,7 +64,6 @@ flowchart LR
 	1. See and clean up [[t-test-and-t-distribution]]  #TODO 
 3. multiple tests
 	1. Discuss with Muse about [Class 20 in-class problems](https://openlearninglibrary.mit.edu/assets/courseware/v1/e423717919be9d4e6f00a1bf46a3604a/asset-v1:MITx+18.05r_10+2022_Summer+type@asset+block/pdf_mit18_05_s22_class20-problems-qa.pdf) => Board questions => Problem 1. Stop! #TODO 
-## Ace the data science interview, Chapter 6
 ### Revisit exercises
 
 | problem     | takeaway                              |
@@ -81,3 +78,25 @@ flowchart LR
 ### Important exercises
 - 6.9. when to use $z$-test or $t$-test
 - 6.10. multiple tests
+
+# Machine Learning
+- When debugging model, always start with bias/variance analysis
+	- 7.4. make model robust to outliers $\textemdash$ this is high variance, therefore regularization and robust model such as tree-based
+	- 7.8. Logistic regression unsatisfactory $\textemdash$ LR is usually high bias, therefore add features or more powerful model such as SVM with kernel
+- What is bias-variance trade-off?
+	- bias is how well... associates with underfitting
+	- variance is ... associates with overfitting
+	- ideally we'd like both low, meaning correct inductive bias, proper model size...
+- MSE is minimized by the conditional mean because squared error penalizes residuals linearly with distance when differentiated, whereas MAE is minimized by the conditional median because absolute error weights every point equally by sign (+1 or −1) regardless of distance.
+	- Proof. $L(\hat{y})=\mathbf{E}[(Y-\hat{y})^2|X=x]$ then MLE on $\hat{y}$... #TODO 
+
+| problem | about                                                    |
+| ------- | -------------------------------------------------------- |
+| 7.4     | Make model robust to outlier                             |
+| 7.5     | Linear model: correlated predictors                      |
+| 7.7     | Missing data. *baseline*                                 |
+| 7.8     | Underperforming logistic regression                      |
+| 7.11    | Gradient Boosting vs Random forest                       |
+| 7.18    | Algorithm, loss func, model func, which convexity? #TODO |
+| 7.19    | Gini impurity calculation                                |
+

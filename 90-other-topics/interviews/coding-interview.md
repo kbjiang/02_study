@@ -5,7 +5,6 @@
 	1. E.g., Binary trees and its traversal
 	2. The trick or *brain teasing* part should not be the focus.
 		1. E.g., the sum of linked list. They actually hinted the trick part
-		
 2. Be familiar with basic coding, such as recursion
 3. The complexity requirements: always look for less repeated computation
 	1. E.g., the `two sum` problem
@@ -16,11 +15,11 @@
 3. Write pure functions as much as possible
 4. "If you are cutting corners in your code, state that out loud to your interviewer and say what you would do in a non-interview setting"
 5. As a last resort, just try each data structure and see which one works
+6. For tree, linked list, do not use children or next as termination condition. I.e., use `if not node` instead of `if not node.right`, which misses nodes without right children.  Make a trick list? #TODO 
 
 ## Methodology
 1. Bottom line
 	1. prioritize core data structures + pattern fluency way over memorizing clever tricks
-	2. therefore no need to do a lot of LC problems
 2. Follow 5-week plan (organized by topics) in https://www.techinterviewhandbook.org/best-practice-questions/
 	1. When stuck, find solution at https://neetcode.io/practice/practice/allNC
 	2. At the end I should redo problems without knowing its topics
@@ -28,6 +27,17 @@
 3. A better version is [Grind75](https://www.techinterviewhandbook.org/grind75/) where the list is updated for different time lines.
 4. Exercise notebook: [coding-interview.ipynb](C:\Users\kejia\Documents\GitHub\02_study\90-other-topics\interviews\)
 
+## When stuck
+1. Use explicit words to say what it is that I need
+	1. E.g., 155 MinStack, I need "a way to track the min value in the stack SO FAR"
+2. Write the expected output out, that might give you an idea
+	1. E.g., 155 MinStack, write out both stacks side by side
+3. Break tunnel vision--the 5-min circuit breaker
+	1. set a hard pivot timer: give current approach 10-15 minutes
+	2. clear draft code
+	3. name the bottleneck
+	4. force a representation change: forward => backward, value => indices or frequency, *simulation=>invariant*
+		1. **Container With Most Water (LeetCode 11):** **Simulation path:** Check all pairs `(left, right)` to compute areas. **Invariant:** Moving the taller pointer inward can never increase the area because the width shrinks and the height is still capped by the shorter line. That invariant lets you safely discard an entire set of states in O(1) per step.
 ---
 ## Array
 ### Learning
@@ -96,10 +106,6 @@
 >        res[key].append(s)
 >    return list(res.values())
 > ```
-#### [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/description/) $\star$
-1. Method 1: heap
-2. Method 2: Bucket sort--u*se index to represent* frequency. Similar to 49. Group Anagrams
-3. [Solution](https://youtu.be/phNDYf1xzco)
 #### [340. Longest substring with at most k distinct characters](https://algo.monster/liteproblems/340) $\star$
 1. Similar: 1004 Max Consecutive Ones III
 >[! ]- code
@@ -135,22 +141,23 @@
 	 1. [Hash tables: Samuel's tutorial](https://youtu.be/r1XZGP5ppqQ?list=PL9t0xVFP90GBPScODccB2_PpouUUZ4j8C)
 
 ### Coding
-#### Subarray_sum $\star$
-1. Q: Count the subarrays that sum to k. E.g., `nums = [1, 2, 1, 2, 1]`, `k = 3`, returns 4.
-2. Details
-	1. starts with `{0:1}` to deal with when `k` equals to a subarray sum starting from index 0.
-	2. look up BEFORE inserting--otherwise `k=0` will always count `counts[prefix]`.
-```python
-def subarray_sum(nums, k):
-    counts = {0: 1}          # empty prefix
-    prefix = 0
-    total = 0
-    for x in nums:
-        prefix += x
-        total += counts.get(prefix - k, 0)   # look up BEFORE inserting
-        counts[prefix] = counts.get(prefix, 0) + 1
-    return total
-```
+#### [560. Subarray sum equals K](https://leetcode.com/problems/subarray-sum-equals-k/description/) $\star$
+1. very good *counterexample* of sliding window$\textemdash$the array might include negative values, which violates the required *monotonic property*.
+2. starts with `{0:1}` to deal with when `k` equals to a subarray sum starting from index 0.
+3. look up BEFORE inserting--otherwise `k=0` will always count `counts[cur_sum]`.
+> [! ]- code
+> ```python
+> def subarray_sum(nums, k):
+>     counts = {0: 1}          # empty prefix
+>     cur_sum = 0
+>     total = 0
+>     for x in nums:
+>         cur_sum += x
+>         total += counts.get(cur_sum - k, 0)   # look up BEFORE inserting
+>         counts[cur_sum] = counts.get(cur_sum, 0) + 1
+>     return total
+> ```
+
 ---
 ## Recursion
 ### Learning
@@ -191,54 +198,56 @@ def subarray_sum(nums, k):
 1. The ==attempt== idea!
 2. base case happens at max length, i.e., only valid full length strings make it to the result list.
 3. recursion conditions, `n_left < n` select valid paths
-```python
-def generateParenthesis(self, n: int) -> list[str]:
-	res = []
-	def backtrack(n_left, n_right, s) -> None:
-		# n_left: num of left parenthesis
-		# n_right: num of right parenthesis
-		
-		# base case
-		if len(s) == n*2:
-			res.append(s)
-			# return 
-		
-		# either `if+return` or `if+else``
-		else:
-			# attempt to add left parenthesis
-			if n_left < n:
-				backtrack(n_left + 1, n_right, s+"(")
-			# attempt to add right parenthesis
-			if n_right < n_left: # num of rights never exceeds num of lefts
-				backtrack(n_left, n_right+1, s+")")
-
-	backtrack(0, 0, "")
-	return res
-```
+> [! ]- code
+> ```python
+> def generateParenthesis(self, n: int) -> list[str]:
+> 	res = []
+> 	def backtrack(n_left, n_right, s) -> None:
+> 		# n_left: num of left parenthesis
+> 		# n_right: num of right parenthesis
+> 		
+> 		# base case
+> 		if len(s) == n*2:
+> 			res.append(s)
+> 			# return 
+> 		
+> 		# either `if+return` or `if+else``
+> 		else:
+> 			# attempt to add left parenthesis
+> 			if n_left < n:
+> 				backtrack(n_left + 1, n_right, s+"(")
+> 			# attempt to add right parenthesis
+> 			if n_right < n_left: # num of rights never exceeds num of lefts
+> 				backtrack(n_left, n_right+1, s+")")
+> 
+> 	backtrack(0, 0, "")
+> 	return res
+> ```
 #### [77. Combinations](https://leetcode.com/problems/combinations/) $\star$
 1. the explicit backtrack of `lst`
 2. use of `lst.copy()` when appending
 3. Compare with [78. Subsets](https://leetcode.com/problems/subsets/description/) and [46. Permutation](https://leetcode.com/problems/permutations/) (divide and conquer)
-```python
-def combine(self, n: int, k: int) -> list[list[int]]:
-	res = []
-	def backtrack(lst, cans):
-		# base case
-		if len(lst) == k:		
-		# .copy to not affect items in `res`
-		res.append(lst.copy())
-		return
-		
-		# attempt possible actions
-		for i, can in enumerate(cans):
-			lst = lst + [can]
-			backtrack(lst, cans[i+1:])
-			# to backtrack
-			lst.pop()
-
-	backtrack([], list(range(1, n+1)))
-	return res
-```
+> [! ]- code
+> ```python
+> def combine(self, n: int, k: int) -> list[list[int]]:
+> 	res = []
+> 	def backtrack(lst, cans):
+> 		# base case
+> 		if len(lst) == k:		
+> 		# .copy to not affect items in `res`
+> 		res.append(lst.copy())
+> 		return
+> 		
+> 		# attempt possible actions
+> 		for i, can in enumerate(cans):
+> 			lst = lst + [can]
+> 			backtrack(lst, cans[i+1:])
+> 			# to backtrack
+> 			lst.pop()
+> 
+> 	backtrack([], list(range(1, n+1)))
+> 	return res
+> ```
 #### [46. Permutation](https://leetcode.com/problems/permutations/) $\star$
 1. Divide and conquer!
 2. Can be done iteratively as well
@@ -319,9 +328,9 @@ def search(self, nums: list[int], target: int) -> int:
 2. two pointers
 	1. one is $k$ ahead the other
 	2. one is faster than the other
-### [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)
+### [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) $\star$
 1. use of two pointers `prev, curr`.
-> [!Example]- Code
+> [!Example]- code
 > ```python
     def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
         prev, curr = None, head
@@ -410,9 +419,17 @@ def reorderList(self, head: ListNode | None) -> None:
 
 ## Queue
 ### Learning
-1. dequen from front, enqueue from back, FIFO
+1. dequeue from front, enqueue from back, FIFO
 	1. dequeue only removes 1st element, which is different from removal
 2. when not knowing the queue size, implement with linked list
+### Coding
+#### [225. Implement Stack using Queues](https://leetcode.com/problems/implement-stack-using-queues/description/)
+1. Try to do with just one queue.
+
+## Stack
+### Learning
+1. Use cases: recursion calls, undo operations, etc.
+2. FILO
 ### Coding
 #### [232. Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/) $\star$
 1. The amortization is moving elements from stack 1 to stack 2 only when latter is empty. Moving is the expensive `O(n)` operation.
@@ -423,24 +440,11 @@ def pop(self) -> int:
 			self.s2.append(self.s1.pop())
 	return self.s2.pop()
 ```
-#### [225. Implement Stack using Queues](https://leetcode.com/problems/implement-stack-using-queues/description/)
-1. Try to do with just one queue.
-
-## Stack
-### Learning
-1. Use cases: recursion calls, undo operations, etc.
-2. FILO
-### Coding
-#### [155. Min Stack](https://leetcode.com/problems/min-stack/)
-1. I did it with a `min` flag; but I should have prioritized using a/intern extra stack!
-#### [739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)
+#### [155. Min Stack](https://leetcode.com/problems/min-stack/) $\star$
+> [! ]- hint 
+> Use an extra stack!
+#### [739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/) $\star$
 1. See my solution online
-#### [227 Basic Calculator II](https://leetcode.com/problems/basic-calculator-ii/)
-1. Nice [solution](https://www.youtube.com/watch?v=iua49ZFeptY&t=521s)
-	1. with details on how to *extract full numbers from string*. My online solution used `split()`.
-	2. Take high priority calculation on the fly. At the end, just need to take the sum of the stack.
-		1. E.g.,  `-num` is `-1*num` and do `stack.push(-num)` on the fly.
-
 
 ---
 ## Interval
@@ -488,7 +492,7 @@ def pop(self) -> int:
 #### [Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/)
 1. This [time stamp](https://youtu.be/K81C31ytOZE?t=281) shows how to deal with global/nonlocal variable, i.e., use `self.res`
 2. This [video](https://youtu.be/81lu4qO9snY) has very good visualization of recursion
-#### [Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/description/)
+#### [102. Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/description/)
 1. Breadth First Search (BFS) and *queue*
 	1. `while queue` is the condition to terminate loop when queue becomes empty
 	2. `qLen = len(q)` is important coz the length of `q` will change during loop
@@ -507,7 +511,7 @@ def pop(self) -> int:
 
 #### [572. Subtree of Another Tree](https://leetcode.com/problems/subtree-of-another-tree/description/)
 1. [Solution](https://youtu.be/E36O5SWp-LE)
-#### [98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/)
+#### [98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/) $\star$
 1. Brutal force will take $O(n^2)$
 2. [Solution](https://youtu.be/s6ATEkipzow) uses boundaries from root and is $O(n)$.
 	1. to see how the boundaries work, just think the limits of `root.right` and `root.right.left`, the `root.val` naturally becomes the lower limit of `root.right.left` 
@@ -657,6 +661,10 @@ Tow-D Maze
 	2. Insert/remove: `O(k)`, k is the size of the heap
 	3. heapify: `O(k)`, k is the size of the heap
 4. MinHeap always put the smallest (including incoming data) at root then push it out--i==🟠t stores the *largest* $k$ values.==
+#### [347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/description/) $\star$
+1. Method 1: heap
+2. Method 2: Bucket sort--u*se index to represent* frequency. Similar to 49. Group Anagrams
+3. [Solution](https://youtu.be/phNDYf1xzco)
 #### [973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/description/) $\star$
 1. Append `-dist` to leverage `minHeap`. See [solution](https://youtu.be/IGRUukbD6p8)
 2. Time complexity: `n*log(k)` where `k` is the size of the heap.
