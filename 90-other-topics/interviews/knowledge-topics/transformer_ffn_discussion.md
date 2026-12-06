@@ -33,7 +33,28 @@ $$\text{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2$$
 | **Dimensionality** | Keeps feature size at $d_{\text{model}}$ | Expands feature size (usually $4 \times d_{\text{model}}$) then shrinks it back |
 
 ---
+## Softmax in Attention vs. Non-Linear Activations in FFNs #TODO 
 
+Softmax isn't an element-wise activation that transforms feature representations like `ReLU` or `SwiGLU` in an FFN—it's a coupled, row-wise normalization that acts as a competitive routing gate.
+
+Treating them as the same kind of "non-linearity" blurs two very different roles in a transformer block:
+
+## 1. Element-Wise Activation (FFN) vs. Row-Wise Normalization (Attention)
+
+* **FFN (`ReLU`, `GELU`, `SwiGLU`):** Applies a non-linear function independently to each coordinate $x_i$. This bends the feature space itself—creating piecewise linear regions or smooth gating along individual dimensions so the network can approximate arbitrary functions of a single token's representation.
+* **Attention (`Softmax`):** Couples all tokens along the sequence axis via $\frac{e^{z_i}}{\sum_j e^{z_j}}$. It does **not** apply a non-linear transform to the value vectors $V$—the output is still a purely linear combination $\sum_j \alpha_j v_j$ of the values.
+
+## 2. What Softmax Actually Contributes
+
+* **Competitive selection (simplex projection):** Softmax maps raw similarity scores onto the probability simplex ($\alpha_j \ge 0$, $\sum \alpha_j = 1$). Instead of transforming features, it enforces a zero-sum competition across sequence positions so tokens fight for routing weight.
+* **Input-dependent routing vs. basic non-linearity:** Even without softmax, $(QK^T)V$ isn't strictly a linear map in $X$—it's cubic (trilinear) in $X$ because $Q$, $K$, and $V$ all depend on $X$. What softmax adds isn't basic non-linearity from scratch, but **bounded, winner-take-most sparsity** across arbitrary sequence lengths.
+
+## Summary
+
+Transformers split labor across two distinct mechanisms:
+1. **Attention routes** information across positions via normalized, competitive weights.
+2. **The FFN transforms** that routed information element-wise at each position.
+---
 ## Why FFN is Chosen for Mixture of Experts (MoE)
 
 In modern MoE architectures (like Mixtral or DeepSeek), the standard dense FFN layer is replaced by a sparse MoE layer for several architectural reasons:

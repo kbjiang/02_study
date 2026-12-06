@@ -72,9 +72,11 @@ ORDER BY COUNT(DISTINCT s.challenge_id) DESC, s.hacker_id ASC;
 		2. **Aggregates over any column you like** — `MIN(w.coins_needed)`, `COUNT(*)`, `SUM(...)`, including columns that play no part in the grouping. The aggregate is what collapses many values into one, which is exactly what a group row needs.
 	2. **Not allowed (in standard SQL)**:
 		1. a bare column that is neither grouped nor aggregated. 
+	3. Example: in the following, inside a `GROUP BY challenge_counts` query, every SELECT item must be the grouping column or an aggregate that collapses the group's rows to one value — so the CASE must be wrapped in an aggregate.
 > [! ]- example -- the outer `MAX` is necessary to get a single element from a single element array.
 > ```SQL
-> MAX(CASE WHEN challenge_counts = (SELECT MAX(challenge_counts) FROM hacker_w_counts) THEN 1 ELSE 0 END) AS is_max
+> SELECT MAX(CASE WHEN challenge_counts = (SELECT MAX(challenge_counts) FROM hacker_w_counts) THEN 1 ELSE 0 END) AS is_max
+> GROUP BY challenge_counts
 > ```
 ### `CASE`-- SQL's if/then
 1. Basics:
@@ -207,128 +209,26 @@ Task: for each hacker, count the challenges they created. Output `hacker_id, nam
 - their count equals the maximum count, OR
 - no other hacker has the same count.
 Example: counts 5, 5, 3, 2, 2 → keep the two 5s (max) and the 3 (unique); drop the 2s (shared, not max). If two hackers tie at the max, both are kept (the max clause covers them).
-## The key move
 
-Group hackers by their **count** — then "is this count unique?" is
-just `COUNT(*) = 1` on that grouping. The per-hacker counts are
-computed once in a CTE; the keep-test is applied in the main query.
-
-## Solution — WHERE form (standard, preferred)
-
-```sql
-WITH hacker_w_counts AS (
-  SELECT hacker_id, COUNT(*) AS challenge_counts
-  FROM Challenges
-  GROUP BY hacker_id
-)
-SELECT h.hacker_id, h.name, c.challenge_counts
-FROM hacker_w_counts c
-JOIN Hackers h ON h.hacker_id = c.hacker_id
-WHERE c.challenge_counts = (SELECT MAX(challenge_counts) FROM hacker_w_counts)
-   OR c.challenge_counts IN (
-        SELECT challenge_counts
-        FROM hacker_w_counts
-        GROUP BY challenge_counts
-        HAVING COUNT(*) = 1
-      )
-ORDER BY c.challenge_counts DESC, h.hacker_id ASC;
-```
-
-The WHERE clause maps one-to-one onto the two keep-clauses: the
-scalar subquery is the max; the `IN (SELECT ... HAVING COUNT(*) = 1)`
-is the unique-counts set.
-
-## The two bugs from the first attempt (2026-11-30)
-
-1. `MAX(SELECT challenge_counts FROM ...)` — invalid. `MAX()` takes
-   an *expression*, not a bare SELECT. A subquery used as a value
-   needs its own parentheses, with the aggregate *inside*:
-   `(SELECT MAX(challenge_counts) FROM hacker_w_counts)`.
-2. `HAVING MIN(max_counts) = 1` — `max_counts` is a SELECT alias,
-   which HAVING conceptually cannot see (SELECT runs after HAVING;
-   MySQL bends this, but the flag is constant within each
-   challenge_counts group anyway, so the formulation was roundabout).
-   Compute the flag as an aggregate instead:
-   `MAX(CASE WHEN challenge_counts = (SELECT MAX(...) ...) THEN 1 ELSE 0 END)`.
-
-## The 1064 from chaining CTEs — one WITH per statement
-
-Error 1064 pointing at a second `WITH` means the CTE was pasted
-after an existing CTE. A statement has exactly **one** `WITH`,
-at the start; further CTEs are comma-separated definitions:
-
-```sql
-WITH hacker_w_counts AS (
-  SELECT hacker_id, COUNT(*) AS challenge_counts
-  FROM Challenges
-  GROUP BY hacker_id
-),
-counts_w_hackers AS (
-  SELECT challenge_counts,
-         MAX(CASE WHEN challenge_counts =
-             (SELECT MAX(challenge_counts) FROM hacker_w_counts)
-             THEN 1 ELSE 0 END) AS is_max,
-         COUNT(*) AS n_hackers
-  FROM hacker_w_counts
-  GROUP BY challenge_counts
-)
-SELECT ... -- join back for hacker_id and name
-```
-
-Later CTEs may reference earlier ones, never the reverse. A CTE
-block is a *prefix*, not a self-contained unit — it cannot be pasted
-mid-statement.
-
-## The pattern to keep
-
-"Keep rows whose group value is the max, or unique" = compute the
-per-entity aggregate once, then test membership against the max and
-against the unique-values set. The same shape recurs whenever a
-filter depends on the *distribution* of a per-group aggregate (max
-counts, unique counts, top-k per group).
-
-## The LEFT JOIN bug — a filtered table must be inner-joined (verified)
-
-An alternative main query joined the per-hacker counts to a
-*survivors* CTE (count values passing `HAVING is_max = 1 OR
-n_hackers = 1`) with a **LEFT JOIN** — and returned every hacker.
-A LEFT JOIN keeps all left rows, matched or not; the unmatched
-rows (exactly the hackers meant to be excluded) came through
-padded with NULLs, and since nothing tested those NULLs, the
-CTE's filtering was discarded. Verified in the local playground
-(counts 5, 5, 3, 3, 2): LEFT JOIN returned all five hackers;
-changing it to an inner `JOIN` returned exactly the two max
-hackers and the unique-count hacker.
-
-Rules that follow:
-
-- A join only filters if it is an inner join (or an outer join
-  whose NULLs are explicitly tested, e.g. `WHERE k.x IS NOT NULL`).
-  A "survivors" table must be inner-joined.
-- Matches are never "used up": an inner join outputs one row per
-  matching (left, right) *pair*. Many left rows may match the
-  same right row and all appear — shared counts in
-  `hacker_w_counts` needed no LEFT JOIN protection. A left row
-  disappears from an inner join only when it has **no** match,
-  which here *is* the exclusion criterion.
-
-## Where the keep-filter lives: HAVING vs downstream WHERE
-
-Two placements, identical results:
-
-- **Inside the grouping CTE**, as `HAVING is_max = 1 OR
-  n_hackers = 1` — the CTE then contains only surviving counts.
-  HAVING is required here because the condition is on aggregates
-  evaluated while grouping.
-- **Downstream**, with the CTE computing the flags (`is_max`,
-  `n_hackers`) as ordinary columns for *all* counts, and the main
-  query filtering `WHERE k.is_max = 1 OR k.n_hackers = 1` after
-  joining. Once an aggregate has been materialised as a column by
-  an inner query, the condition on it is a plain row filter.
-
-General form: a group-level condition lives in HAVING if applied
-at grouping time; it becomes a WHERE once the aggregate has been
-turned into a stored column.
+> [! ]- solution — WHERE form (standard, preferred)
+> ```sql
+> WITH hacker_w_counts AS (
+>   SELECT hacker_id, COUNT(*) AS challenge_counts
+>   FROM Challenges
+>   GROUP BY hacker_id
+> )
+> SELECT h.hacker_id, h.name, c.challenge_counts
+> FROM hacker_w_counts c
+> JOIN Hackers h ON h.hacker_id = c.hacker_id
+> WHERE c.challenge_counts = (SELECT MAX(challenge_counts) FROM hacker_w_counts)
+>    OR c.challenge_counts IN (
+>         SELECT challenge_counts
+>         FROM hacker_w_counts
+>         GROUP BY challenge_counts
+>         HAVING COUNT(*) = 1
+>       )
+> ORDER BY c.challenge_counts DESC, h.hacker_id ASC;
+> ```
 
 ## Why the outer MAX in `MAX(CASE WHEN ... END) AS is_max`
 
@@ -382,3 +282,58 @@ Physically the engine rarely nested-loops: hash joins,
 index lookups, and sort-merge all produce the same pair set in
 roughly linear time. Reason about correctness with the pair
 model; the engine owns the algorithm.
+
+
+### [Odd and Even Measurements](https://datalemur.com/questions/odd-even-measurements)
+1. Solution below used single CTE with subquery--I did it with two CTEs at the first time. 
+> [! ]- solution
+> ```sql
+> WITH mdays_w_rn AS (
+> SELECT measurement_id, measurement_value, CAST(measurement_time AS DATE) AS measurement_day,
+> ROW_NUMBER() OVER (
+> PARTITION BY CAST(measurement_time AS DATE) 
+> ORDER BY measurement_time) AS rn
+> FROM measurements
+> )
+> SELECT measurement_day,
+> SUM(CASE WHEN rn % 2 = 0 THEN measurement_value ELSE 0 END) AS even_sum,
+> SUM(CASE WHEN rn % 2 != 0 THEN measurement_value ELSE 0 END) AS odd_sum
+> FROM mdays_w_rn
+> GROUP BY measurement_day;
+> 
+> ```
+
+### Year-over-Year growth rate
+1. The alias `prev_year_spend` is defined in CTE- so it can be used to calculate `yoy_rate`.
+	1. `current_year_spend`didn't work because it's defined in the `SELECT` *AFTER* calculation. 
+2. Alias defined in the same SELECT cannot be used--in CTE, `EXTRACT(YEAR FROM transaction_date)` is used everywhere even though `year` alias is defined.
+> [! ]- solution
+> ```SQL
+> WITH yoy_cte AS (
+> SELECT *, EXTRACT(YEAR FROM transaction_date) AS year,
+> LAG(spend) OVER (PARTITION BY product_id ORDER BY EXTRACT(YEAR FROM transaction_date)) AS prev_year_spend
+> FROM user_transactions
+> ORDER BY product_id, year
+> )
+> SELECT year, product_id, spend AS curr_year_spend,
+> ROUND((spend - prev_year_spend)/prev_year_spend * 100, 2) AS yoy_rate
+> FROM yoy_cte;
+> ```
+
+### [Highest grossing item](https://datalemur.com/questions/sql-highest-grossing)
+1. Good example of using `RANK` after `GROUP BY`.
+2. I mistakenly used `rank` as column alias--it collides with function name.
+[! ]- solution
+```SQL
+WITH cte AS (
+SELECT category, product, 
+SUM(spend) AS total_spend,
+RANK() OVER (PARTITION BY category ORDER BY SUM(spend) DESC) AS spend_rank
+FROM product_spend
+WHERE EXTRACT(YEAR FROM transaction_date) = 2022
+GROUP BY category, product
+)
+SELECT category, product, total_spend
+FROM cte
+WHERE spend_rank <= 2;
+```
