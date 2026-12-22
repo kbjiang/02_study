@@ -371,7 +371,7 @@ tags: #memory #gpu
 
 ### Accounting
 1. review of arithmetic intensity
-
+	1. blah
 2. KV caching
 	1. one query a step so each step is $O(t)$, where $t$ is current sequence length
 		1. as opposed to full QK attention with $O(t^2)$.
@@ -381,16 +381,19 @@ tags: #memory #gpu
 	1. why: KV caching cannot be batched, i.e., each KV is specific to each sequence; therefore memory limited, i.e., high memory IO
 	2. Tricks e.g.: GQA, local attention etc
 4. Quantization, pruning
-5. speculative sampling
-	1. The goal is to sample with a faster but similar distribution $p_x$, and make sure the algorithm recovers the sampling from the target distribution $q_x$. 
-		1. See proof at end of [paper]([2302.01318](https://arxiv.org/pdf/2302.01318)). 
+5. speculative sampling #speculative-sampling
+	1. The goal is to sample with a faster (smaller model) but similar distribution $p_x$, and make sure the algorithm recovers the sampling from the target distribution $q_x$ (original model). 
+		1. See proof at end of [paper]([2302.01318](https://arxiv.org/pdf/2302.01318)).
+		2. *Where does the speedup come from:* the faster model generate future $K$ tokens auto-reggressively, then the original model generate log-probs on these $K$ tokens at one go.
 	2. [Speculative Decoding: When Two LLMs are Faster than One](https://www.youtube.com/@EfficientNLP)
-		1. Good intuition on $(q_x - p_x)_{+}$ for sampling after rejection ![[Pasted image 20251105180710.png]]
+		1. Good intuition on $(q_x - p_x)_{+}$ for sampling after rejection ![[Pasted image 20261222070554.png]]
 		2. Tricky part is that $\forall x \ s.t. \  p_x < q_x$, there is contribution from resampling after rejection from $\forall x \ s.t. \  q_x <= p_x$.
 	3. [Accept-Reject Sampling : Data Science Concepts](https://www.youtube.com/watch?v=OXDqjdVVePY)
 		1. Provides derivation and intuition on accepting with prob. $q_x/p_x$.
 			1. when $p_x$ is small but $q_x$ is large, means $x$ is rare in $p$ and should take it whenever it shows up, vice versa
 		2. This applies to the part where $p_x > q_x$ in speculative decoding.
+	4. Every output token is an exact sample from target $q$. The accept/reject procedure is an *exact* sampling algorithm.
+		1. In contrast to [[02_study/05-Reinforcement-learning/RLHF-Lambert/lecture-notes#Importance sampling in PPO importance-sampling importance-sampling|importance sampling]] in PPO. The weighted average equals true average only in expectation as resampling $N\rightarrow \infty$; the sampling is always done with the 'wrong' distribution.
 6. vLLM
 	1. small degradation on latency, but huge improve on throughput
 	2. Explanation on how it works

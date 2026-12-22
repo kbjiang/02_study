@@ -19,9 +19,44 @@
 	1. Toolformer, ToolkenGPT, Gorilla etc
 2. *Change how the tools are described so any model can use them.*	![[Pasted image 20261217163156.png|800]]
 ## Lecture 5 AI Agent Frameworks Explained
+### High level
+1. Went over popular frameworks for workflow and agent
+2. Showed dimensions in agent design
+3. Temporal as the example for observability
+4. Best practices
+### Notes
 1. Engineering AI systems three core components: Data, system, evals
-2. Agency spectrum: model => workflows => agents
-	1. workflows: an abstraction on top of models, but flow is still determined by script. E.g., DSPy, LangGraph...
-	2. agents: model decides the flow.
-3. also frameworks dedicated to reliability and observability of the agents
-	1. Temporal, Langfuse, mlflow...
+2. *Agency spectrum: model => workflows => agents*
+	1. Models: user interacts with model API directly
+	2. Workflows: model interaction abstracted away, but orchestration is still predefined (scripts).
+	3. Agents: model controls the flow of work. 
+	4. ![[Pasted image 20261218060939.png]]
+3. Reliability and observability of the agents: best practices and tools from software engineering into *agent engineering*.
+	1. Frameworks: *Temporal*, Langfuse, mlflow...
+4. Best practices for building agents #TODO 
+	1. Do you really need an agent, or a workflow would suffice?
+	2. Start simple; justify every added complexity
+	3. Eval
+## Lecture 6 AI Agent Design Patterns: ReAct, CodeAct & More
+### High level
+1. workflow design patterns, five of them (skimmed)
+2. Agent design patterns
+### Notes
+1. workflow patterns
+	1. prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer
+2. Agent design
+	1. ![[Pasted image 20261218154138.png|600]]
+3. Agent: reasoning/acting design patterns
+	1. ReAct: interleaved reasoning, action, observation — adaptive, the default loop 
+	2. Reflexion: verbal self-reflection stored across trials; now absorbed into reasoning models 
+	3. CodeAct: code as the action space — composability and control flow for free, needs a sandbox 
+	4. ReWOO/LLMCompiler: plan all calls upfront, then execute (LLMCompiler: as a parallel DAG) — cheap but non-adaptive; fits known-structure subroutines
+4. Agent: context design patterns
+	1. why: so many information, we need to make sure the right info gets into the finite context window
+	2. principles: 
+		1. Focus 
+		2. Continuity: requirements, goals, constraints, progress etc. Practically also means preserving the KV Cache (no pre-pending)
+	3. patterns
+		1. compaction
+		2. observation masking: observation takes up majority of memory
+5. Pi: minimalist agent

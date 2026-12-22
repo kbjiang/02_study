@@ -62,3 +62,8 @@ In modern MoE architectures (like Mixtral or DeepSeek), the standard dense FFN l
 * **Token Independence:** Because the FFN processes every token completely in isolation, routing individual tokens to different experts is straightforward and highly parallelizable. Attention requires collective interaction across the entire sequence, making an "Attention-MoE" computationally expensive with severe communication bottlenecks.
 * **Factual Knowledge Storage:** The FFN acts as the model's implicit memory lookup table where facts and world knowledge are stored. Implementing MoE allows the network to scale this knowledge base by creating specialized topic experts (e.g., math, coding, grammar) without changing the core mechanics of language processing, which reside in the attention layer.
 * **Parameter Density:** FFN layers contain roughly **two-thirds (66%) of a dense Transformer's total parameters**. Converting the FFN into an MoE layer offers the highest return on investment, scaling total parameter capacity by 10x or 100x while keeping the active compute footprint per token small.
+---
+### 阿栗学长's [video](https://www.bilibili.com/video/BV1CaxX6HELW?t=231.4) 
+1. FFN stores the facts in weights
+	1. The inner product between $w_1, x$ and $w_2, h$.![[Pasted image 20261221210350.png|800]]
+	2. similar concepts of Key and Value, except that they are trained/fixed in FFN, but they are context dependent in attention layers. In attention layers, $w_1$ is all keys and $w_2$ is all values, single $q$ in, single weighted $x$ out.![[Pasted image 20261221210531.png]]
