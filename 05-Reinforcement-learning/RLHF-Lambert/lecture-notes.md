@@ -198,4 +198,4 @@ In modern LLM post-training (such as RLHF or RL with Verifiable Rewards), framin
 - RLOO/GRPO use group means as the baseline instead of a learned $V$.
 - *Connection to Bradley–Terry:* only score differences matter there, $\sigma(r_c - r_r)$ being invariant to adding a constant; only deviations from baseline matter here. In both, the absolute level is irrelevant and removing the common mode is free signal-to-noise.
 ## References
-1. GRPO post from [Han's Generative AI Quest](https://bearbearyu1223.github.io/posts/cs336-reinforcement-learning-for-language-model/#the-objective-maximize-expected-return)
+1. GRPO post from [Han's Generative AI Quest](https://bearbearyu1223.github.io/posts/cs336-reinforcement-learning-for-language-model/#the-objective-maximize-expected-return)--very accessible, good compliment to Lambert.

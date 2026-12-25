@@ -65,7 +65,7 @@ Choose by three questions, in order: what type is the output, how balanced are t
 	- it entangles prevalence (chance level = prevalence), so AP is not comparable across populations;
 	- it is blind to calibration (any monotone rescaling of scores leaves it unchanged — it sees only the order);
 	- it weights all recall levels equally, so if the application lives at one operating point (e.g. recall ≥ 0.95),   precision at that recall is the better measure.
-### ROC-AUC vs PR-AUC — when ROC is the better choice
+### ROC-AUC vs PR-AUC — when ROC is the better choice #TODO [[eval-roc-vs-prc-imbalanced-data]]
 - Rule of thumb: "does the model separate the classes?" → ROC-AUC. "At deployment prevalence, how trustworthy are its positive calls?" → PR-AUC. Report both when the stakes justify it.
 - Comparing models across populations with different prevalences: ROC-AUC is prevalence-invariant, so it isolates the model; PR-AUC moves with the base rate even for an identical model.
 - Both classes matter symmetrically, or the "negative" class is itself a category of interest — PR only looks at the positive class; ROC treats the classes symmetrically.

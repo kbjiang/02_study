@@ -37,6 +37,11 @@
 	1. Do you really need an agent, or a workflow would suffice?
 	2. Start simple; justify every added complexity
 	3. Eval
+
+### Reference
+1. [Scaling Managed Agents: Decoupling the brain from the hands](https://www.anthropic.com/research/managed-agents)
+	1. A good read. The design of the meta-harness for "programs as yet unthought of" . I.e., "opinionated about the shape of these interfaces, not about what runs behind them."
+
 ## Lecture 6 AI Agent Design Patterns: ReAct, CodeAct & More
 ### High level
 1. workflow design patterns, five of them (skimmed)

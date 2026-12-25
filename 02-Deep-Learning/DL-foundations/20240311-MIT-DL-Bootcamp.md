@@ -13,14 +13,10 @@ Related: [[Visualization]] (bootcamp part)
 2. CV, RNN and Transformer
 	1. all have *weight sharing* and *local connection*. Conceptually similar.
 		1. In Transformer, the FFN layer is local to each token and is identically applied.
+3. Also the references within are classic papers
+![[Pasted image 20261224215038.png]]
+![[Pasted image 20261224215635.png]]
 
-1. Also the references within are classic papers
-
-![[Pasted image 20240311184738.png|800]]
-
-![[Pasted image 20240311182934.png|800]]
-
-![[Pasted image 20240311183306.png|800]]
 - The $Q/K/V$ are parameter-free; they are just calculation, no learning
 - Parameters are all feed-forward
 	- from $W_{Q/K/V}$ projections and MLP block
